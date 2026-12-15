@@ -79,6 +79,42 @@ public enum AyuSettings {
         set { defaults.set(newValue, forKey: "ayu.markReadAfterSend") }
     }
 
+    /// Show the data center (from the photo) and the phone's country in profiles.
+    public static var showDataCenter: Bool {
+        get { return bool("ayu.showDataCenter", default: false) }
+        set { defaults.set(newValue, forKey: "ayu.showDataCenter") }
+    }
+
+    /// Show when a user registered. Asks Swiftgram's server, see `ayuRegistrationDate`.
+    public static var showRegistrationDate: Bool {
+        get { return bool("ayu.showRegistrationDate", default: true) }
+        set { defaults.set(newValue, forKey: "ayu.showRegistrationDate") }
+    }
+
+    /// Show when a group or channel was created.
+    public static var showChatCreationDate: Bool {
+        get { return bool("ayu.showChatCreationDate", default: true) }
+        set { defaults.set(newValue, forKey: "ayu.showChatCreationDate") }
+    }
+
+    /// Show when a user joined the group their profile was opened from.
+    public static var showChatJoinDate: Bool {
+        get { return bool("ayu.showChatJoinDate", default: true) }
+        set { defaults.set(newValue, forKey: "ayu.showChatJoinDate") }
+    }
+
+    /// Ask before calling.
+    public static var confirmCalls: Bool {
+        get { return bool("ayu.confirmCalls", default: true) }
+        set { defaults.set(newValue, forKey: "ayu.confirmCalls") }
+    }
+
+    /// Snow over the chats' wallpaper.
+    public static var showSnow: Bool {
+        get { return bool("ayu.showSnow", default: true) }
+        set { defaults.set(newValue, forKey: "ayu.showSnow") }
+    }
+
     /// Keep self-destructing (view once / timer) photos and videos after they are viewed.
     public static var saveSelfDestructingMedia: Bool {
         get { return bool("ayu.saveSelfDestructingMedia", default: true) }

@@ -304,6 +304,8 @@ public enum ProfileInfoRow: Equatable {
     /// copies the description, when there is one (`canCopy`; today's bio menu guards on an empty bio).
     case fakeChannelWarning(canCopy: Bool)
     case scamChannelWarning(canCopy: Bool)
+    /// AyuGram's rows (the id, the data center, the dates): tap to copy.
+    case ayu(id: String, label: String, value: String)
 }
 
 /// A card before the info card, in today's order (A §2.1.1).
@@ -365,6 +367,11 @@ public struct ProfileContent: Equatable {
         self.infoRows = infoRows
         self.infoFooter = infoFooter
         self.sections = sections
+    }
+
+    /// AyuGram: the same content with rows after the info card's.
+    public func appendingInfoRows(_ rows: [ProfileInfoRow]) -> ProfileContent {
+        return ProfileContent(leadingCards: self.leadingCards, infoRows: self.infoRows + rows, infoFooter: self.infoFooter, sections: self.sections)
     }
 
     /// A user's content as slice 1 shaped it: the actions as one section, the verification under it.

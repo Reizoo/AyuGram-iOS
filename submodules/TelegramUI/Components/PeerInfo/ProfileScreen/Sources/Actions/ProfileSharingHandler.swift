@@ -80,6 +80,9 @@ final class ProfileSharingHandler: ProfileActionHandler {
             self.translateBio()
         case .copyNote:
             self.copyNote()
+        case let .copyAyuValue(value):
+            UIPasteboard.general.string = value
+            self.copyToast("Скопировано")
         case let .shareLink(url):
             // Today's `openShareLink`: the share sheet for a link (a gift collection's).
             self.presentLinkShare(url: url, collectibleItemInfo: nil)

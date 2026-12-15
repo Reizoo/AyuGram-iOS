@@ -118,6 +118,10 @@ public final class ProfileScreen: ViewControllerComponentContainer, PeerInfoScre
     private var translationSettings: TranslationSettings = .defaultSettings
     /// The data's `forceIsContact`, which is set on the same data object: the page compares it as a value.
     private var isContactForced = false
+    /// AyuGram: the dates its rows show, set on the data object too.
+    private var ayuExtras = AyuProfileExtras()
+    /// AyuGram: the group or channel the profile was opened from, known once it is in the navigation stack.
+    private let ayuSourceChatId = Promise<EnginePeer.Id?>()
 
     let actionEnvironment: ProfileActionEnvironment
     let actionRouter: ProfileActionRouter
@@ -292,7 +296,7 @@ public final class ProfileScreen: ViewControllerComponentContainer, PeerInfoScre
 
         super.init(
             context: context,
-            component: ProfileScreenComponent(context: context, peerId: peerId, isOpenedFromChat: isOpenedFromChat, data: firstData, presentationData: initialPresentationData, isContactForced: firstData.forceIsContact, reaction: initialReaction, callEntries: callEntries, accountIsFromUS: false, translationSettings: .defaultSettings, storyListContext: initialData.storyListContext, storyState: initialData.firstStoryState, markFiles: initialData.markFiles),
+            component: ProfileScreenComponent(context: context, peerId: peerId, isOpenedFromChat: isOpenedFromChat, data: firstData, presentationData: initialPresentationData, isContactForced: firstData.forceIsContact, ayuExtras: firstData.ayuExtras, reaction: initialReaction, callEntries: callEntries, accountIsFromUS: false, translationSettings: .defaultSettings, storyListContext: initialData.storyListContext, storyState: initialData.firstStoryState, markFiles: initialData.markFiles),
             navigationBarAppearance: .transparent,
             updatedPresentationData: (initial: initialPresentationData, signal: sharedPresentationData.get())
         )
@@ -412,8 +416,8 @@ public final class ProfileScreen: ViewControllerComponentContainer, PeerInfoScre
             self.search.prepareMembersSearch(peerId: peerId)
         }
 
-        self.dataDisposable = (combineLatest(queue: Queue.mainQueue(), self.screenData.get(), sharedPresentationData.get(), safetyHandler.forceIsContact.get())
-        |> deliverOnMainQueue).startStrict(next: { [weak self] data, presentationData, forceIsContact in
+        self.dataDisposable = (combineLatest(queue: Queue.mainQueue(), self.screenData.get(), sharedPresentationData.get(), safetyHandler.forceIsContact.get(), ayuProfileExtras(engine: context.engine, peerId: peerId, sourceChatId: self.ayuSourceChatId.get()))
+        |> deliverOnMainQueue).startStrict(next: { [weak self] data, presentationData, forceIsContact, ayuExtras in
             guard let self else {
                 return
             }
@@ -423,7 +427,7 @@ public final class ProfileScreen: ViewControllerComponentContainer, PeerInfoScre
             // and `updatePageComponent()` then loads the page's view inside init: harmless, and only a little early.
             if let initialDataReplay = self.initialDataReplay {
                 self.initialDataReplay = nil
-                if data === initialDataReplay && presentationData === self.presentationData && !forceIsContact {
+                if data === initialDataReplay && presentationData === self.presentationData && !forceIsContact && ayuExtras == self.ayuExtras {
                     return
                 }
             }
@@ -434,6 +438,8 @@ public final class ProfileScreen: ViewControllerComponentContainer, PeerInfoScre
                 data.forceIsContact = forceIsContact
             }
             self.isContactForced = data.forceIsContact
+            data.ayuExtras = ayuExtras
+            self.ayuExtras = ayuExtras
             let stringsUpdated = self.presentationData.strings !== presentationData.strings
             self.currentData = data
             self.presentationData = presentationData
@@ -773,7 +779,7 @@ public final class ProfileScreen: ViewControllerComponentContainer, PeerInfoScre
     }
 
     private func updatePageComponent(transition: ComponentTransition = .immediate) {
-        self.updateComponent(component: AnyComponent(ProfileScreenComponent(context: self.context, peerId: self.peerId, isOpenedFromChat: self.isOpenedFromChat, data: self.currentData, presentationData: self.presentationData, isContactForced: self.isContactForced, reaction: self.reactionState, callEntries: self.callEntries, accountIsFromUS: self.accountIsFromUS, translationSettings: self.translationSettings, storyListContext: self.storyListContext, storyState: self.firstStoryState)), transition: transition)
+        self.updateComponent(component: AnyComponent(ProfileScreenComponent(context: self.context, peerId: self.peerId, isOpenedFromChat: self.isOpenedFromChat, data: self.currentData, presentationData: self.presentationData, isContactForced: self.isContactForced, ayuExtras: self.ayuExtras, reaction: self.reactionState, callEntries: self.callEntries, accountIsFromUS: self.accountIsFromUS, translationSettings: self.translationSettings, storyListContext: self.storyListContext, storyState: self.firstStoryState)), transition: transition)
     }
 
     required public init(coder aDecoder: NSCoder) {
@@ -1086,6 +1092,7 @@ public final class ProfileScreen: ViewControllerComponentContainer, PeerInfoScre
 
     override public func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        self.ayuSourceChatId.set(.single(ayuNearestGroupChatId(navigationController: self.navigationController as? NavigationController)))
         self.refreshPersonalChannelsIfNeeded()
         // The chat-title expansion's intro waits for the page's return (`ProfileOrbitIntro.landsOnReturn`).
         if !(self.orbitIntro.landsOnReturn && self.pageView?.isLentToExpansion == true) {

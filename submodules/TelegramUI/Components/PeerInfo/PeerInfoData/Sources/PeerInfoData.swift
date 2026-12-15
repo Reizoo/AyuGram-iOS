@@ -466,6 +466,8 @@ public final class PeerInfoScreenData {
     
     public let _isContact: Bool
     public var forceIsContact: Bool = false
+    /// AyuGram: the registration, creation and join dates, set by the screen as `forceIsContact` is.
+    public var ayuExtras = AyuProfileExtras()
 
     public var isContact: Bool {
         if self.forceIsContact {

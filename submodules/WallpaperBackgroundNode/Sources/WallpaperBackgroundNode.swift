@@ -1197,6 +1197,9 @@ public final class WallpaperBackgroundNodeImpl: ASDisplayNode, WallpaperBackgrou
         }
     }
     
+    /// AyuGram: the snow over the wallpaper.
+    private var ayuSnowNode: AyuSnowNode?
+
     private var imageContentMode: UIView.ContentMode {
         didSet {
             self.contentNode.contentMode = self.imageContentMode
@@ -1908,6 +1911,22 @@ public final class WallpaperBackgroundNodeImpl: ASDisplayNode, WallpaperBackgrou
                 
         if isFirstLayout && !self.frame.isEmpty {
             self.updateScale()
+        }
+
+        if AyuSettings.showSnow {
+            let snowNode: AyuSnowNode
+            if let current = self.ayuSnowNode {
+                snowNode = current
+            } else {
+                snowNode = AyuSnowNode()
+                self.ayuSnowNode = snowNode
+                self.addSubnode(snowNode)
+            }
+            snowNode.frame = CGRect(origin: CGPoint(), size: size)
+            snowNode.updateLayout(size: size)
+        } else if let snowNode = self.ayuSnowNode {
+            self.ayuSnowNode = nil
+            snowNode.removeFromSupernode()
         }
     }
 

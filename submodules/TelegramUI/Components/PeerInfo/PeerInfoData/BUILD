@@ -12,6 +12,7 @@ swift_library(
     deps = [
         "//submodules/SSignalKit/SwiftSignalKit",
         "//submodules/TelegramCore",
+        "//submodules/Display",
         "//submodules/AccountContext",
         "//submodules/PeerPresenceStatusManager",
         "//submodules/TelegramStringFormatting",

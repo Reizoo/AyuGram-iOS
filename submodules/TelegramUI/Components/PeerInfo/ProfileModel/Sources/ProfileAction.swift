@@ -103,6 +103,8 @@ public enum ProfileAction: Equatable {
     case copyBio
     case translateBio
     case copyNote
+    /// AyuGram: a value of one of its rows.
+    case copyAyuValue(String)
     /// A group's or channel's `https://t.me/<name>` copied ("Link copied", slice 5a).
     case copyGroupLink
 

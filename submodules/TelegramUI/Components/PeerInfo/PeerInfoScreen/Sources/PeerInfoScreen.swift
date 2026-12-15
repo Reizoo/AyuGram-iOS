@@ -2595,8 +2595,9 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
             queue: Queue.mainQueue(),
             screenData,
             self.forceIsContactPromise.get(),
-            reactionSourceMessage
-        ).startStrict(next: { [weak self] data, forceIsContact, reactionSourceMessage in
+            reactionSourceMessage,
+            ayuProfileExtras(engine: context.engine, peerId: peerId, sourceChatId: controller.ayuSourceChatId.get())
+        ).startStrict(next: { [weak self] data, forceIsContact, reactionSourceMessage, ayuExtras in
             guard let strongSelf = self else {
                 return
             }
@@ -2620,6 +2621,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
             } else {
                 data.forceIsContact = forceIsContact
             }
+            data.ayuExtras = ayuExtras
             strongSelf.updateData(data)
             strongSelf.cachedDataPromise.set(.single(data.cachedData))
         })
@@ -7130,6 +7132,9 @@ public final class PeerInfoScreenImpl: ViewController, PeerInfoScreen, KeyShortc
         self.tabBarItemDisposable?.dispose()
     }
     
+    /// AyuGram: the group or channel the profile was opened from, known once it is in the navigation stack.
+    let ayuSourceChatId = Promise<EnginePeer.Id?>()
+
     override public func loadDisplayNode() {
         var initialPaneKey: PeerInfoPaneKey?
         if self.switchToRecommendedChannels {
@@ -7305,6 +7310,7 @@ public final class PeerInfoScreenImpl: ViewController, PeerInfoScreen, KeyShortc
     
     override public func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        self.ayuSourceChatId.set(.single(ayuNearestGroupChatId(navigationController: self.navigationController as? NavigationController)))
         
         DispatchQueue.main.async { [weak self] in
             self?.didAppear = true

@@ -1063,6 +1063,18 @@ public final class AccountContextImpl: AccountContext {
     }
     
     public func requestCall(peerId: EnginePeer.Id, isVideo: Bool, completion: @escaping () -> Void) {
+        // AyuGram: ask first (ported from Swiftgram).
+        guard AyuSettings.confirmCalls else {
+            self.ayuRequestConfirmedCall(peerId: peerId, isVideo: isVideo, completion: completion)
+            return
+        }
+        let presentationData = self.sharedContext.currentPresentationData.with { $0 }
+        self.sharedContext.mainWindow?.present(textAlertController(context: self, title: nil, text: isVideo ? "Позвонить с видео?" : "Позвонить?", actions: [TextAlertAction(type: .genericAction, title: presentationData.strings.Common_No, action: {}), TextAlertAction(type: .defaultAction, title: presentationData.strings.Common_Yes, action: { [weak self] in
+            self?.ayuRequestConfirmedCall(peerId: peerId, isVideo: isVideo, completion: completion)
+        })]), on: .root)
+    }
+
+    private func ayuRequestConfirmedCall(peerId: EnginePeer.Id, isVideo: Bool, completion: @escaping () -> Void) {
         guard let callResult = self.sharedContext.callManager?.requestCall(context: self, peerId: peerId, isVideo: isVideo, endCurrentIfAny: false) else {
             return
         }

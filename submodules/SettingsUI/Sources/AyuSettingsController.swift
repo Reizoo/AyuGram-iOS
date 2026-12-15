@@ -33,6 +33,12 @@ private enum AyuSettingsToggle: Int32 {
     case saveSelfDestructing
     case saveRestricted
     case hideAds
+    case showDataCenter
+    case showRegistrationDate
+    case showChatCreationDate
+    case showChatJoinDate
+    case confirmCalls
+    case showSnow
 
     var title: String {
         switch self {
@@ -64,6 +70,18 @@ private enum AyuSettingsToggle: Int32 {
             return "Сохранять удалённые сообщения"
         case .saveEdits:
             return "Сохранять историю правок"
+        case .showDataCenter:
+            return "Показывать дата-центр"
+        case .showRegistrationDate:
+            return "Показывать дату регистрации"
+        case .showChatCreationDate:
+            return "Показывать дату создания чата"
+        case .showChatJoinDate:
+            return "Показывать дату вступления в чат"
+        case .confirmCalls:
+            return "Подтверждение звонка"
+        case .showSnow:
+            return "Снег"
         }
     }
 
@@ -97,6 +115,18 @@ private enum AyuSettingsToggle: Int32 {
             return AyuSettings.saveDeletedMessages
         case .saveEdits:
             return AyuSettings.saveEditHistory
+        case .showDataCenter:
+            return AyuSettings.showDataCenter
+        case .showRegistrationDate:
+            return AyuSettings.showRegistrationDate
+        case .showChatCreationDate:
+            return AyuSettings.showChatCreationDate
+        case .showChatJoinDate:
+            return AyuSettings.showChatJoinDate
+        case .confirmCalls:
+            return AyuSettings.confirmCalls
+        case .showSnow:
+            return AyuSettings.showSnow
         }
     }
 
@@ -130,6 +160,18 @@ private enum AyuSettingsToggle: Int32 {
             AyuSettings.saveDeletedMessages = value
         case .saveEdits:
             AyuSettings.saveEditHistory = value
+        case .showDataCenter:
+            AyuSettings.showDataCenter = value
+        case .showRegistrationDate:
+            AyuSettings.showRegistrationDate = value
+        case .showChatCreationDate:
+            AyuSettings.showChatCreationDate = value
+        case .showChatJoinDate:
+            AyuSettings.showChatJoinDate = value
+        case .confirmCalls:
+            AyuSettings.confirmCalls = value
+        case .showSnow:
+            AyuSettings.showSnow = value
         }
     }
 }
@@ -139,6 +181,8 @@ private enum AyuSettingsSection: Int32 {
     case ghost
     case history
     case other
+    case profiles
+    case holiday
     case flood
 }
 
@@ -149,6 +193,9 @@ private enum AyuSettingsEntry: ItemListNodeEntry {
     case historyHeader
     case historyFooter
     case otherHeader
+    case profilesHeader
+    case profilesFooter
+    case holidayHeader
     case scripts
     case floodHeader
     case floodCount(String)
@@ -163,6 +210,10 @@ private enum AyuSettingsEntry: ItemListNodeEntry {
             return AyuSettingsSection.history.rawValue
         case .otherHeader:
             return AyuSettingsSection.other.rawValue
+        case .profilesHeader, .profilesFooter:
+            return AyuSettingsSection.profiles.rawValue
+        case .holidayHeader:
+            return AyuSettingsSection.holiday.rawValue
         case .scripts:
             return AyuSettingsSection.scripts.rawValue
         case .floodHeader, .floodCount, .floodInterval, .floodFooter:
@@ -173,8 +224,12 @@ private enum AyuSettingsEntry: ItemListNodeEntry {
                 return AyuSettingsSection.ghost.rawValue
             case .saveDeleted, .saveEdits, .saveSelfDestructing, .saveRestricted:
                 return AyuSettingsSection.history.rawValue
-            case .hideAds, .showSeconds, .showPeerId, .hideStories:
+            case .hideAds, .showSeconds, .hideStories:
                 return AyuSettingsSection.other.rawValue
+            case .showPeerId, .showDataCenter, .showRegistrationDate, .showChatCreationDate, .showChatJoinDate, .confirmCalls:
+                return AyuSettingsSection.profiles.rawValue
+            case .showSnow:
+                return AyuSettingsSection.holiday.rawValue
             }
         }
     }
@@ -200,7 +255,19 @@ private enum AyuSettingsEntry: ItemListNodeEntry {
             case .showSeconds:
                 return 22
             case .showPeerId:
-                return 23
+                return 41
+            case .showDataCenter:
+                return 42
+            case .showRegistrationDate:
+                return 43
+            case .showChatCreationDate:
+                return 44
+            case .showChatJoinDate:
+                return 45
+            case .confirmCalls:
+                return 46
+            case .showSnow:
+                return 51
             case .hideStories:
                 return 24
             case .saveSelfDestructing:
@@ -222,16 +289,22 @@ private enum AyuSettingsEntry: ItemListNodeEntry {
             return 15
         case .otherHeader:
             return 20
+        case .profilesHeader:
+            return 40
+        case .profilesFooter:
+            return 47
+        case .holidayHeader:
+            return 50
         case .scripts:
             return -1
         case .floodHeader:
-            return 30
+            return 60
         case .floodCount:
-            return 31
+            return 61
         case .floodInterval:
-            return 32
+            return 62
         case .floodFooter:
-            return 33
+            return 63
         }
     }
 
@@ -254,6 +327,12 @@ private enum AyuSettingsEntry: ItemListNodeEntry {
             })
         case .otherHeader:
             return ItemListSectionHeaderItem(presentationData: presentationData, text: "ПРОЧЕЕ", sectionId: self.section)
+        case .profilesHeader:
+            return ItemListSectionHeaderItem(presentationData: presentationData, text: "ПРОФИЛИ", sectionId: self.section)
+        case .profilesFooter:
+            return ItemListTextItem(presentationData: presentationData, text: .plain("Дата регистрации приблизительная: её отдаёт сервер Swiftgram, куда уходит ID открытого профиля и вход твоего аккаунта через @SwiftgramBot. Если сервер откажет, дата оценивается по ID (знак ≈). Дата создания известна не для всех чатов. Дата вступления видна, когда профиль открыт из группы."), sectionId: self.section)
+        case .holidayHeader:
+            return ItemListSectionHeaderItem(presentationData: presentationData, text: "НОВОГОДНИЕ ЭФФЕКТЫ", sectionId: self.section)
         case .historyFooter:
             return ItemListTextItem(presentationData: presentationData, text: .plain("Удалённые сообщения остаются в чате с пометкой 🗑. Старые версии правок — в меню сообщения → «История правок». Обход запрета: в защищённых чатах можно копировать, сохранять, пересылать (уходит копией без автора) и скринить; одноразовые сохраняются через меню сообщения; о скриншотах собеседнику не сообщается."), sectionId: self.section)
         case .floodHeader:
@@ -294,9 +373,16 @@ private func ayuSettingsEntries() -> [AyuSettingsEntry] {
     }
     entries.append(.historyFooter)
     entries.append(.otherHeader)
-    for toggle in [AyuSettingsToggle.hideAds, .showSeconds, .showPeerId, .hideStories] {
+    for toggle in [AyuSettingsToggle.hideAds, .showSeconds, .hideStories] {
         entries.append(.toggle(toggle, toggle.value))
     }
+    entries.append(.profilesHeader)
+    for toggle in [AyuSettingsToggle.showPeerId, .showDataCenter, .showRegistrationDate, .showChatCreationDate, .showChatJoinDate, .confirmCalls] {
+        entries.append(.toggle(toggle, toggle.value))
+    }
+    entries.append(.profilesFooter)
+    entries.append(.holidayHeader)
+    entries.append(.toggle(.showSnow, AyuSettingsToggle.showSnow.value))
     entries.append(.floodHeader)
     entries.append(.floodCount("\(AyuSettings.floodCount)"))
     entries.append(.floodInterval("\(AyuSettings.floodIntervalMs)"))

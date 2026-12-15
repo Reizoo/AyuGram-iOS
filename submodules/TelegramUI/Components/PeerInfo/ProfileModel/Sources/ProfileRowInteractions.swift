@@ -160,6 +160,8 @@ public func profileRowInteraction(_ row: ProfileInfoRow, context: ProfileRowCont
             menu.append(menuItem(.editNote, .editNote))
         }
         return ProfileRowInteraction(tap: .none, menu: menu)
+    case let .ayu(_, _, value):
+        return ProfileRowInteraction(tap: .perform(.copyAyuValue(value)), menu: [menuItem(.copyGroupLink, .copyAyuValue(value))])
     case .fakeWarning, .scamWarning, .fakeBotWarning, .scamBotWarning:
         return ProfileRowInteraction(tap: .none, menu: [])
     case .businessHours:

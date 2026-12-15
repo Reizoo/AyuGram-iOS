@@ -51,6 +51,8 @@ final class ProfileScreenComponent: Component {
     let presentationData: PresentationData
     /// `data.forceIsContact` as a value: the screen sets it on the same data object, which the page compares by identity.
     let isContactForced: Bool
+    /// AyuGram: `data.ayuExtras` as a value, for the same reason.
+    let ayuExtras: AyuProfileExtras
     /// Opened from a reaction: whether the account can remove it (the screen's subscription).
     let reaction: ProfileReactionState?
     /// Opened from Recent Calls: the calls card's entries.
@@ -65,13 +67,14 @@ final class ProfileScreenComponent: Component {
     /// The initial data's mark files (`ProfileScreenInitialData.markFiles`): the header keeps them for its first layout.
     let markFiles: [Int64: TelegramMediaFile]
 
-    init(context: AccountContext, peerId: EnginePeer.Id, isOpenedFromChat: Bool, data: PeerInfoScreenData?, presentationData: PresentationData, isContactForced: Bool, reaction: ProfileReactionState?, callEntries: [ProfileCallEntry], accountIsFromUS: Bool, translationSettings: TranslationSettings, storyListContext: PeerExpiringStoryListContext?, storyState: PeerExpiringStoryListContext.State?, markFiles: [Int64: TelegramMediaFile] = [:]) {
+    init(context: AccountContext, peerId: EnginePeer.Id, isOpenedFromChat: Bool, data: PeerInfoScreenData?, presentationData: PresentationData, isContactForced: Bool, ayuExtras: AyuProfileExtras, reaction: ProfileReactionState?, callEntries: [ProfileCallEntry], accountIsFromUS: Bool, translationSettings: TranslationSettings, storyListContext: PeerExpiringStoryListContext?, storyState: PeerExpiringStoryListContext.State?, markFiles: [Int64: TelegramMediaFile] = [:]) {
         self.context = context
         self.peerId = peerId
         self.isOpenedFromChat = isOpenedFromChat
         self.data = data
         self.presentationData = presentationData
         self.isContactForced = isContactForced
+        self.ayuExtras = ayuExtras
         self.reaction = reaction
         self.callEntries = callEntries
         self.accountIsFromUS = accountIsFromUS
@@ -104,6 +107,9 @@ final class ProfileScreenComponent: Component {
             return false
         }
         if lhs.isContactForced != rhs.isContactForced {
+            return false
+        }
+        if lhs.ayuExtras != rhs.ayuExtras {
             return false
         }
         if lhs.accountIsFromUS != rhs.accountIsFromUS {
@@ -175,6 +181,8 @@ final class ProfileScreenComponent: Component {
             return "scam"
         case .channelDescription:
             return "description"
+        case let .ayu(id, _, _):
+            return id
         }
     }
 
@@ -268,6 +276,9 @@ final class ProfileScreenComponent: Component {
                 if let extra {
                     extraText = ProfileScreenComponent.entityText(extra, entities: generateTextEntities(extra, enabledTypes: [.mention]), color: colors.value, linkColor: colors.accentAction, fontSize: 15.0, underlineLinks: false)
                 }
+            case let .ayu(_, ayuLabel, ayuValue):
+                label = ayuLabel
+                value = ayuValue
             case let .birthday(text, isToday):
                 label = isToday ? strings.UserInfo_BirthdayToday : strings.UserInfo_Birthday
                 value = text
@@ -1264,7 +1275,15 @@ final class ProfileScreenComponent: Component {
                 // The look over the photo, before the colours and the bar's glass are built: the photo-path open lays out
                 // once, already expanded, and is lent before any pass.
                 self.isOverPhoto = profilePhotoIsOver(expand: self.motion.value(.expand))
-                let content = profileContent(snapshot)
+                let ayuRows: [AyuProfileRow]
+                if let data = component.data, !snapshot.isMediaOnly {
+                    ayuRows = ayuProfileRows(data: data, extras: component.ayuExtras, accountPeerId: component.context.account.peerId, strings: component.presentationData.strings)
+                } else {
+                    ayuRows = []
+                }
+                let content = profileContent(snapshot).appendingInfoRows(ayuRows.map { row -> ProfileInfoRow in
+                    return .ayu(id: row.id, label: row.label, value: row.value)
+                })
                 let cardWidth = max(0.0, bandWidth - ProfileHeaderMetrics.cardHorizontalInset * 2.0)
                 let cardColors: ProfileInfoCardView.Colors
                 let cardBackground: (CGFloat, CGFloat) -> UIColor
