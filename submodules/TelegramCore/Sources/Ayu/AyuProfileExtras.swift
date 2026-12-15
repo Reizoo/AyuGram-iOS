@@ -55,10 +55,17 @@ private func ayuJoinDate(engine: TelegramEngine, userId: PeerId, chatId: PeerId)
         engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: chatId))
     )
     |> map { participant, chat -> (Int32, String)? in
-        guard case let .member(_, invitedAt, _, _, _, _)? = participant, invitedAt > 0, let chat = chat else {
+        guard case let .member(_, invitedAt, _, _, _, _)? = participant, invitedAt > 0 else {
             return nil
         }
-        return (invitedAt, chat.compactDisplayTitle)
+        switch chat {
+        case let .channel(channel)?:
+            return (invitedAt, channel.title)
+        case let .legacyGroup(group)?:
+            return (invitedAt, group.title)
+        default:
+            return nil
+        }
     }
 }
 
