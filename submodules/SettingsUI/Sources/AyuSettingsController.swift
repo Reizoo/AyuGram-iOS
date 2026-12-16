@@ -194,7 +194,7 @@ private enum AyuSettingsEntry: ItemListNodeEntry {
     case historyFooter
     case otherHeader
     case profilesHeader
-    case profilesFooter
+    case profilesFooter(String)
     case holidayHeader
     case scripts
     case floodHeader
@@ -329,8 +329,8 @@ private enum AyuSettingsEntry: ItemListNodeEntry {
             return ItemListSectionHeaderItem(presentationData: presentationData, text: "ПРОЧЕЕ", sectionId: self.section)
         case .profilesHeader:
             return ItemListSectionHeaderItem(presentationData: presentationData, text: "ПРОФИЛИ", sectionId: self.section)
-        case .profilesFooter:
-            return ItemListTextItem(presentationData: presentationData, text: .plain("Дата регистрации приблизительная: её отдаёт сервер Swiftgram, куда уходит ID открытого профиля и вход твоего аккаунта через @SwiftgramBot. Если сервер откажет, дата оценивается по ID (знак ≈). Дата создания известна не для всех чатов. Дата вступления видна, когда профиль открыт из группы."), sectionId: self.section)
+        case let .profilesFooter(status):
+            return ItemListTextItem(presentationData: presentationData, text: .plain("Дата регистрации приблизительная: её отдаёт сервер Swiftgram, куда уходит ID открытого профиля и вход твоего аккаунта через @SwiftgramBot. Если сервер откажет, дата оценивается по ID (знак ≈, обычно точность 1–2 месяца). Сервер Swiftgram: \(status). Дата создания известна не для всех чатов. Дата вступления видна, когда профиль открыт из группы."), sectionId: self.section)
         case .holidayHeader:
             return ItemListSectionHeaderItem(presentationData: presentationData, text: "НОВОГОДНИЕ ЭФФЕКТЫ", sectionId: self.section)
         case .historyFooter:
@@ -380,7 +380,7 @@ private func ayuSettingsEntries() -> [AyuSettingsEntry] {
     for toggle in [AyuSettingsToggle.showPeerId, .showDataCenter, .showRegistrationDate, .showChatCreationDate, .showChatJoinDate, .confirmCalls] {
         entries.append(.toggle(toggle, toggle.value))
     }
-    entries.append(.profilesFooter)
+    entries.append(.profilesFooter(ayuSwiftgramStatus() ?? "ещё не спрашивали"))
     entries.append(.holidayHeader)
     entries.append(.toggle(.showSnow, AyuSettingsToggle.showSnow.value))
     entries.append(.floodHeader)
