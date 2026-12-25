@@ -99,6 +99,9 @@ private func pushThreadRead(postbox: Postbox, network: Network, item: PendingThr
     |> mapToSignal { request -> Signal<Never, NoError> in
         let sent: Signal<Void, NoError>
         switch request {
+        case _ where !AyuSettings.sendReadMessages:
+            // AyuGram: a thread read queued before ghost mode was turned on is dropped unsent.
+            sent = .single(Void())
         case nil:
             Logger.shared.log("SynchronizePeerReadStates", "\(peerId) thread \(item.threadId): read to \(item.maxId) cannot be sent (the chat is not stored or cannot be named); dropped")
             sent = .single(Void())

@@ -139,6 +139,11 @@ private func syncCorePeerReadPush(postbox: Postbox, network: Network, peerId: Pe
             return .single(.pushed(content: SyncCoreReadStateAnswerBox(.nothing)))
         }
         let pushed = SyncCoreReadStateAnswerBox(.pushed(namespace: namespace, state: readState))
+        if !AyuSettings.sendReadMessages {
+            // AyuGram: keep the read state local, send no read receipt (as `pushPeerReadState` on the old path). The
+            // push settles as if the server had it.
+            return .single(.pushed(content: pushed))
+        }
         let sent: Signal<Void, SyncCoreRequestError>
         if peerId.namespace == Namespaces.Peer.SecretChat {
             // A read date of zero (nothing read yet, or a push no read accompanied) is not one the server takes
@@ -292,6 +297,10 @@ private func syncCoreThreadReadPush(postbox: Postbox, network: Network, peerId: 
         return .discussion(inputPeer)
     }
     |> mapToSignal { request -> Signal<SyncCoreReadStateAnswer, NoError> in
+        if !AyuSettings.sendReadMessages {
+            // AyuGram: a thread read queued before ghost mode was turned on is not sent either.
+            return .single(.pushed(content: SyncCoreReadStateAnswerBox(.threadPushed(maxId: maxId))))
+        }
         let sent: Signal<Void, SyncCoreRequestError>
         switch request {
         case nil:
