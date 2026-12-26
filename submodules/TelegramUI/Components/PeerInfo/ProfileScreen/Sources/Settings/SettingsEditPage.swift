@@ -237,20 +237,12 @@ extension SettingsScreenComponent.View {
                 continue
             }
             if section.isEmpty {
-                // Add Another Account and its comment (Premium-aware, today's), then Log Out.
-                var hasPremiumAccounts = false
-                if data.peer?.isPremium == true && !context.account.testingEnvironment {
-                    hasPremiumAccounts = true
-                }
-                for (accountContext, peer, _) in data.globalSettings?.accountsAndPeers ?? [] where !accountContext.account.testingEnvironment && peer.isPremium {
-                    hasPremiumAccounts = true
-                    break
-                }
+                // Add Another Account and its comment (AyuGram: no limit), then Log Out.
                 let addRow = self.centeredActionRow("settings_edit_addAccount", title: strings.Settings_AddAnotherAccount, color: cardColors.accentAction, fontSize: fontSize)
                 usedContents.insert(addRow.id)
                 let addFrame = card("addAccount", rows: [addRow], top: minY)
                 usedComments.insert("addAccountHelp")
-                bottom = comment("addAccountHelp", text: hasPremiumAccounts ? strings.Settings_AddAnotherAccount_PremiumHelp : strings.Settings_AddAnotherAccount_Help, top: addFrame.maxY, onLink: nil)
+                bottom = comment("addAccountHelp", text: "Количество аккаунтов не ограничено.", top: addFrame.maxY, onLink: nil)
                 let logoutRow = self.centeredActionRow("settings_edit_logout", title: strings.Settings_Logout, color: cardColors.destructiveAction, fontSize: fontSize)
                 usedContents.insert(logoutRow.id)
                 let logoutFrame = card("logout", rows: [logoutRow], top: bottom + ProfileHeaderMetrics.cardSpacing)
